@@ -15,7 +15,7 @@ The special `.github` repository of the [expertnetwork-sales](https://github.com
 - Default issue templates, each setting an organization issue type (Initiative > Epic > Feature / Task / Bug):
   - **Bug** (type Bug), **Work item** and **Decision needed** (type Task): Markdown templates.
   - **Feature request** (type Feature), **Epic** and **Initiative**: issue forms (YAML).
-- Issue chooser links (`config.yml`): Moraph website (https://www.moraph.com); Report a security vulnerability (https://www.moraph.com/contact). Blank issues are allowed.
+- Issue chooser links (`config.yml`): Moraph website (https://www.moraph.com); Report a security vulnerability (https://trust.moraph.com/vulnerability-reporting, which says to email security@moraph.com). Blank issues are allowed.
 - Default pull request template (`.github/pull_request_template.md`).
 - Organization security policy (`SECURITY.md`), the default for every repository without its own.
 
