@@ -72,3 +72,10 @@ The full policy is [SECURITY.md](SECURITY.md).
 ## License / ownership
 
 Proprietary — © Moraph. All rights reserved.
+
+## Checks
+
+GitHub silently drops a broken issue form from the "New issue" chooser. CI (`.github/workflows/ci.yml`) runs
+`node scripts/check-issue-templates.mjs` on every pull request: it fails, naming the file, when a form or template in
+`.github/ISSUE_TEMPLATE` has invalid YAML, a missing field, a duplicate field id, or a `type:` that is not one of the
+org's issue types (Task, Bug, Feature, Initiative, Epic). Run it locally with `npm ci && npm run check`.
