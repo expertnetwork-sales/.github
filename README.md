@@ -30,7 +30,7 @@ Four files are **managed from [moraph-com/factory](https://github.com/moraph-com
 | `.github/ISSUE_TEMPLATE/decision-needed.md` | `.github/ISSUE_TEMPLATE/decision-needed.md` |
 | `.github/pull_request_template.md` | `.github/pull_request_template.md` |
 
-Everything else is this repository's own and is edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md` and `profile/README.md`.
+These are this repository's own and are edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md` and `profile/README.md`. So is this README, except its "Current work" section, which Moraph Factory refreshes.
 
 ## Tech stack
 
