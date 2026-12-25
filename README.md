@@ -103,8 +103,6 @@ Proprietary — © Moraph. All rights reserved.
 
 What Moraph Factory's agents are working on in this repository, refreshed automatically (2026-12-25). Each issue holds the detail.
 
-**In progress**
-
-- [Merge train: land the ready pull requests into main of expertnetwork-sales/.github](https://github.com/expertnetwork-sales/.github/issues/32) (in progress)
+Nothing is in progress right now.
 
 <!-- /factory:current-work -->
