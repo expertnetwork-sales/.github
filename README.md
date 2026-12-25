@@ -105,8 +105,6 @@ What Moraph Factory's agents are working on in this repository, refreshed automa
 
 **In progress**
 
-- [Say in the README which templates are managed from moraph-com/factory](https://github.com/expertnetwork-sales/.github/issues/13) (in progress)
-- [Add a check that fails when an issue form or template is broken](https://github.com/expertnetwork-sales/.github/issues/14) (in progress)
-- [Make SECURITY.md's supported versions match what this organisation ships](https://github.com/expertnetwork-sales/.github/issues/11) (in progress)
+- [Merge train: land the ready pull requests into main of expertnetwork-sales/.github](https://github.com/expertnetwork-sales/.github/issues/32) (in progress)
 
 <!-- /factory:current-work -->
