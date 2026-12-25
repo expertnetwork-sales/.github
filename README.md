@@ -15,7 +15,7 @@ The special `.github` repository of the [expertnetwork-sales](https://github.com
 - Default issue templates, each setting an organization issue type (Initiative > Epic > Feature / Task / Bug):
   - **Bug** (type Bug), **Work item** and **Decision needed** (type Task): Markdown templates.
   - **Feature request** (type Feature), **Epic** and **Initiative**: issue forms (YAML).
-- Issue chooser links (`config.yml`): Moraph website (https://www.moraph.com); Report a security vulnerability (https://www.moraph.com/contact). Blank issues are allowed.
+- Issue chooser links (`config.yml`): Moraph website (https://www.moraph.com); Report a security vulnerability (https://trust.moraph.com/vulnerability-reporting, which says to email security@moraph.com). Blank issues are allowed.
 - Default pull request template (`.github/pull_request_template.md`).
 - Organization security policy (`SECURITY.md`), the default for every repository without its own.
 
@@ -30,15 +30,17 @@ Four files are **managed from [moraph-com/factory](https://github.com/moraph-com
 | `.github/ISSUE_TEMPLATE/decision-needed.md` | `.github/ISSUE_TEMPLATE/decision-needed.md` |
 | `.github/pull_request_template.md` | `.github/pull_request_template.md` |
 
-These are this repository's own and are edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md` and `profile/README.md`. So is this README, except its "Current work" section, which Moraph Factory refreshes.
+These are this repository's own and are edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md`, `profile/README.md`, the CI workflow (`.github/workflows/ci.yml`) and the check script (`scripts/check-issue-templates.mjs`). So is this README, except its "Current work" section, which Moraph Factory refreshes.
 
 ## Tech stack
 
-Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runtime.
+Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runtime; a small Node script checks the templates in CI.
 
 ## Repository structure
 
 ```
+.github/workflows/ci.yml                    CI: checks the templates and the commit messages
+scripts/check-issue-templates.mjs           the issue form and template check
 profile/README.md                           the organization profile shown on github.com/expertnetwork-sales
 .github/ISSUE_TEMPLATE/bug.md               Bug template (type Bug); managed from moraph-com/factory
 .github/ISSUE_TEMPLATE/config.yml           issue chooser: blank issues allowed; contact links
@@ -64,7 +66,14 @@ cd .github
 
 Do not edit `bug.md`, `work-item.md`, `decision-needed.md` or `pull_request_template.md` here: they are managed from moraph-com/factory and the next sync overwrites them (see [Where each file is edited](#where-each-file-is-edited)).
 
-There is nothing to install or build. No environment variables or secrets.
+There is nothing to build; Node is needed only to run the check below. No environment variables or secrets.
+
+## Checks
+
+GitHub silently drops a broken issue form from the "New issue" chooser. CI (`.github/workflows/ci.yml`) runs
+`node scripts/check-issue-templates.mjs` on every pull request: it fails, naming the file, when a form or template in
+`.github/ISSUE_TEMPLATE` has invalid YAML, a missing field, a duplicate field id, or a `type:` that is not one of the
+org's issue types (Task, Bug, Feature, Initiative, Epic). Run it locally with `npm ci && npm run check`.
 
 ## Deployment
 
@@ -87,3 +96,17 @@ The full policy is [SECURITY.md](SECURITY.md).
 ## License / ownership
 
 Proprietary — © Moraph. All rights reserved.
+
+<!-- factory:current-work -->
+
+## Current work
+
+What Moraph Factory's agents are working on in this repository, refreshed automatically (2026-12-25). Each issue holds the detail.
+
+**In progress**
+
+- [Say in the README which templates are managed from moraph-com/factory](https://github.com/expertnetwork-sales/.github/issues/13) (in progress)
+- [Add a check that fails when an issue form or template is broken](https://github.com/expertnetwork-sales/.github/issues/14) (in progress)
+- [Make SECURITY.md's supported versions match what this organisation ships](https://github.com/expertnetwork-sales/.github/issues/11) (in progress)
+
+<!-- /factory:current-work -->

@@ -4,7 +4,7 @@ This policy applies to every repository in the [expertnetwork-sales](https://git
 
 ## Supported versions
 
-Only the latest release is supported: what is currently in production on the web, and the latest version published in the App Store or on Google Play. Older releases, preview deployments, branches and unreleased builds do not receive security fixes. Fixes ship as a new release.
+This organization ships one service and no apps: the `answer` Cloudflare Worker (API and MCP at `answer.moraph.workers.dev`), built from [expertnetwork-sales/expertnetwork-sales](https://github.com/expertnetwork-sales/expertnetwork-sales). Only the version currently deployed from its `main` branch is supported. Older deployments, preview deployments, branches and unreleased builds do not receive security fixes. Fixes ship as a new release.
 
 ## Reporting a vulnerability
 
