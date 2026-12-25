@@ -19,6 +19,19 @@ The special `.github` repository of the [expertnetwork-sales](https://github.com
 - Default pull request template (`.github/pull_request_template.md`).
 - Organization security policy (`SECURITY.md`), the default for every repository without its own.
 
+### Where each file is edited
+
+Four files are **managed from [moraph-com/factory](https://github.com/moraph-com/factory)** (private) and copied here by its `scripts/org-templates.mjs`. Each sync overwrites them, so an edit made here is lost. Change them in factory's `.github/` folder instead:
+
+| File here | Edit it in moraph-com/factory |
+| --- | --- |
+| `.github/ISSUE_TEMPLATE/bug.md` | `.github/ISSUE_TEMPLATE/bug.md` |
+| `.github/ISSUE_TEMPLATE/work-item.md` | `.github/ISSUE_TEMPLATE/work-item.md` |
+| `.github/ISSUE_TEMPLATE/decision-needed.md` | `.github/ISSUE_TEMPLATE/decision-needed.md` |
+| `.github/pull_request_template.md` | `.github/pull_request_template.md` |
+
+These are this repository's own and are edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md`, `profile/README.md`, the CI workflow (`.github/workflows/ci.yml`) and the check script (`scripts/check-issue-templates.mjs`). So is this README, except its "Current work" section, which Moraph Factory refreshes.
+
 ## Tech stack
 
 Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runtime; a small Node script checks the templates in CI.
@@ -29,14 +42,14 @@ Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runti
 .github/workflows/ci.yml                    CI: checks the templates and the commit messages
 scripts/check-issue-templates.mjs           the issue form and template check
 profile/README.md                           the organization profile shown on github.com/expertnetwork-sales
-.github/ISSUE_TEMPLATE/bug.md               Bug template (type Bug)
+.github/ISSUE_TEMPLATE/bug.md               Bug template (type Bug); managed from moraph-com/factory
 .github/ISSUE_TEMPLATE/config.yml           issue chooser: blank issues allowed; contact links
-.github/ISSUE_TEMPLATE/decision-needed.md   Decision needed template (type Task)
+.github/ISSUE_TEMPLATE/decision-needed.md   Decision needed template (type Task); managed from moraph-com/factory
 .github/ISSUE_TEMPLATE/epic.yml             Epic form (type Epic)
 .github/ISSUE_TEMPLATE/feature.yml          Feature request form (type Feature)
 .github/ISSUE_TEMPLATE/initiative.yml       Initiative form (type Initiative)
-.github/ISSUE_TEMPLATE/work-item.md         Work item template (type Task)
-.github/pull_request_template.md            default pull request template
+.github/ISSUE_TEMPLATE/work-item.md         Work item template (type Task); managed from moraph-com/factory
+.github/pull_request_template.md            default pull request template; managed from moraph-com/factory
 README.md                                   this file
 SECURITY.md                                 organization security policy (the default for every repository)
 ```
@@ -48,8 +61,10 @@ Prerequisites: write access to `expertnetwork-sales/.github` and the GitHub CLI 
 ```sh
 gh repo clone expertnetwork-sales/.github
 cd .github
-# edit profile/README.md or a file under .github/, then open a pull request
+# edit profile/README.md, SECURITY.md or a file under .github/, then open a pull request
 ```
+
+Do not edit `bug.md`, `work-item.md`, `decision-needed.md` or `pull_request_template.md` here: they are managed from moraph-com/factory and the next sync overwrites them (see [Where each file is edited](#where-each-file-is-edited)).
 
 There is nothing to build; Node is needed only to run the check below. No environment variables or secrets.
 
