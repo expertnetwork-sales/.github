@@ -72,3 +72,17 @@ The full policy is [SECURITY.md](SECURITY.md).
 ## License / ownership
 
 Proprietary — © Moraph. All rights reserved.
+
+<!-- factory:current-work -->
+
+## Current work
+
+What Moraph Factory's agents are working on in this repository, refreshed automatically (2026-12-25). Each issue holds the detail.
+
+**In progress**
+
+- [Say in the README which templates are managed from moraph-com/factory](https://github.com/expertnetwork-sales/.github/issues/13) (in progress)
+- [Add a check that fails when an issue form or template is broken](https://github.com/expertnetwork-sales/.github/issues/14) (in progress)
+- [Make SECURITY.md's supported versions match what this organisation ships](https://github.com/expertnetwork-sales/.github/issues/11) (in progress)
+
+<!-- /factory:current-work -->
