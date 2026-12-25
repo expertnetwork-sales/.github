@@ -1,0 +1,12 @@
+{
+  "name": "expertnetwork-sales-github",
+  "private": true,
+  "description": "Checks for the organization's default community health files.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-issue-templates.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.6.1"
+  }
+}

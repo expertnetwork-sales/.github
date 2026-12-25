@@ -21,11 +21,13 @@ The special `.github` repository of the [expertnetwork-sales](https://github.com
 
 ## Tech stack
 
-Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runtime.
+Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runtime; a small Node script checks the templates in CI.
 
 ## Repository structure
 
 ```
+.github/workflows/ci.yml                    CI: checks the templates and the commit messages
+scripts/check-issue-templates.mjs           the issue form and template check
 profile/README.md                           the organization profile shown on github.com/expertnetwork-sales
 .github/ISSUE_TEMPLATE/bug.md               Bug template (type Bug)
 .github/ISSUE_TEMPLATE/config.yml           issue chooser: blank issues allowed; contact links
@@ -49,7 +51,14 @@ cd .github
 # edit profile/README.md or a file under .github/, then open a pull request
 ```
 
-There is nothing to install or build. No environment variables or secrets.
+There is nothing to build; Node is needed only to run the check below. No environment variables or secrets.
+
+## Checks
+
+GitHub silently drops a broken issue form from the "New issue" chooser. CI (`.github/workflows/ci.yml`) runs
+`node scripts/check-issue-templates.mjs` on every pull request: it fails, naming the file, when a form or template in
+`.github/ISSUE_TEMPLATE` has invalid YAML, a missing field, a duplicate field id, or a `type:` that is not one of the
+org's issue types (Task, Bug, Feature, Initiative, Epic). Run it locally with `npm ci && npm run check`.
 
 ## Deployment
 
