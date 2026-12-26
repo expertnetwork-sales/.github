@@ -30,12 +30,15 @@ body:
     attributes:
       label: Target quarter
       options:
+        - 2026 Q4
         - 2027 Q1
         - 2027 Q2
         - 2027 Q3
         - 2027 Q4
         - 2028 Q1
         - 2028 Q2
+        - 2028 Q3
+        - Later
     validations:
       required: true
   - type: textarea
