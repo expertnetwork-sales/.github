@@ -1,6 +1,5 @@
 name: Feature request
 description: Propose new or changed functionality.
-title: "[Feature]: "
 type: Feature
 labels: ["needs-triage"]
 body:
@@ -27,7 +26,7 @@ body:
     attributes:
       label: Acceptance criteria
       description: How will we know this is done?
-      value: |
+      placeholder: |
         - [ ] 
         - [ ] 
     validations:
