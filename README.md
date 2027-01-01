@@ -30,7 +30,7 @@ Four files are **managed from [moraph-com/factory](https://github.com/moraph-com
 | `.github/ISSUE_TEMPLATE/decision-needed.md` | `.github/ISSUE_TEMPLATE/decision-needed.md` |
 | `.github/pull_request_template.md` | `.github/pull_request_template.md` |
 
-These are this repository's own and are edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md`, `profile/README.md`, the CI workflow (`.github/workflows/ci.yml`) and the check script (`scripts/check-issue-templates.mjs`). So is this README, except its "Current work" section, which Moraph Factory refreshes.
+These are this repository's own and are edited here: `feature.yml`, `epic.yml`, `initiative.yml`, `config.yml`, `SECURITY.md`, `profile/README.md`, the workflows (`.github/workflows/ci.yml`, `.github/workflows/weekly.yml`) and the check scripts (`scripts/`). So is this README, except its "Current work" section, which Moraph Factory refreshes.
 
 ## Tech stack
 
@@ -40,7 +40,11 @@ Markdown, Markdown issue templates and GitHub issue-form YAML. No build or runti
 
 ```
 .github/workflows/ci.yml                    CI: checks the templates and the commit messages
+.github/workflows/weekly.yml                weekly: the org's issue types and the public pages' links
 scripts/check-issue-templates.mjs           the issue form and template check
+scripts/issue-types.mjs                     the org's issue types the forms may name
+scripts/check-issue-types.mjs               compares that list with the org's live issue types
+scripts/check-links.mjs                     checks every https link in the public pages answers 200
 profile/README.md                           the organization profile shown on github.com/expertnetwork-sales
 .github/ISSUE_TEMPLATE/bug.md               Bug template (type Bug); managed from moraph-com/factory
 .github/ISSUE_TEMPLATE/config.yml           issue chooser: blank issues allowed; contact links
@@ -66,7 +70,7 @@ cd .github
 
 Do not edit `bug.md`, `work-item.md`, `decision-needed.md` or `pull_request_template.md` here: they are managed from moraph-com/factory and the next sync overwrites them (see [Where each file is edited](#where-each-file-is-edited)).
 
-There is nothing to build; Node is needed only to run the check below. No environment variables or secrets.
+There is nothing to build; Node is needed only to run the checks below. Only the issue-type check needs a token (`GITHUB_TOKEN`).
 
 ## Checks
 
@@ -74,6 +78,18 @@ GitHub silently drops a broken issue form from the "New issue" chooser. CI (`.gi
 `node scripts/check-issue-templates.mjs` on every pull request: it fails, naming the file, when a form or template in
 `.github/ISSUE_TEMPLATE` has invalid YAML, a missing field, a duplicate field id, or a `type:` that is not one of the
 org's issue types (Task, Bug, Feature, Initiative, Epic). Run it locally with `npm ci && npm run check`.
+
+Two things can break without a commit here, so `.github/workflows/weekly.yml` checks them every Monday (and on
+demand, and on pull requests that touch the pages or these checks):
+
+- `node scripts/check-issue-types.mjs` compares the list in `scripts/issue-types.mjs` with the org's live issue
+  types and fails when a listed type is renamed, deleted or disabled (GitHub then ignores a template's `type:`).
+  It needs `GITHUB_TOKEN`; the optional `ISSUE_TYPES_TOKEN` secret, with the org permission "Issue types: read",
+  lets it read the org list itself rather than the types enabled for this repository.
+- `node scripts/check-links.mjs` (`npm run check:links`) fetches every https link in `profile/README.md`,
+  `SECURITY.md`, `README.md` and `.github/ISSUE_TEMPLATE/config.yml` and fails, naming the file, line and link, when
+  one does not answer 200. A github.com link that answers 404 is only a warning, since GitHub answers 404 for private
+  repositories.
 
 ## Deployment
 

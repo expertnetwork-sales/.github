@@ -1,0 +1,54 @@
+name: Weekly checks
+
+# Things that break without a commit here: the org's issue types (which the issue forms name in `type:`)
+# and the sites the public pages link to. Runs every Monday, on demand, and on pull requests that touch the
+# pages or these checks, so a broken link turns the pull request red.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - profile/README.md
+      - SECURITY.md
+      - README.md
+      - .github/ISSUE_TEMPLATE/config.yml
+      - scripts/check-links.mjs
+      - scripts/check-issue-types.mjs
+      - scripts/issue-types.mjs
+      - .github/workflows/weekly.yml
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: weekly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  issue-types:
+    name: Org issue types match the list
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # ISSUE_TYPES_TOKEN (optional) may carry the org permission "Issue types: read" to read the org list,
+      # disabled types included; without it the check reads the types enabled for this repository.
+      - run: node scripts/check-issue-types.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.ISSUE_TYPES_TOKEN || github.token }}
+
+  links:
+    name: Links in the public pages answer 200
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: node scripts/check-links.mjs
