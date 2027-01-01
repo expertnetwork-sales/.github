@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
   merge_group:
+  # Monthly, so main turns red on the first day of a new quarter if a form still offers the quarter that just ended.
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
