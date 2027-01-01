@@ -1,0 +1,6 @@
+name: Missing id
+description: A field has no id.
+body:
+  - type: textarea
+    attributes:
+      label: Details

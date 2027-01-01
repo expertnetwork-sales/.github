@@ -1,0 +1,8 @@
+name: Empty options
+description: A dropdown with no options.
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: []

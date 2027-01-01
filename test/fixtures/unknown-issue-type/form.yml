@@ -1,0 +1,8 @@
+name: Unknown issue type
+description: type names an issue type the org does not have.
+type: Chore
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary

@@ -1,0 +1,11 @@
+name: Duplicate id
+description: Two fields share one id.
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+  - type: textarea
+    id: summary
+    attributes:
+      label: More
