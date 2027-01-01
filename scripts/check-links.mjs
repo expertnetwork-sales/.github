@@ -8,6 +8,8 @@
 // A link that does not end at a 2xx status is an error naming the file, line and link.
 // github.com links are the one exception: GitHub answers 404 for a private repository or organization page,
 // so a members-only link looks broken to an anonymous check. Those (and GitHub's 429 rate limit) are warnings.
+// Any site's 403 or 429 is a warning too: bot protection (our own sites run behind Cloudflare) refuses
+// GitHub's runners while the page works in a browser. 404, 410, other 4xx, 5xx and network errors still fail.
 
 import { readFileSync } from "node:fs";
 
@@ -67,11 +69,14 @@ for (const [url, status] of results) {
     continue;
   }
   const github = new URL(url).hostname === "github.com";
-  const soft = github && (status === "404" || status === "429");
+  const refused = status === "403" || status === "429";
+  const soft = refused || (github && status === "404");
   for (const { file, line } of where) {
-    const note = soft
-      ? `${url} answered ${status} (GitHub answers 404 for private pages, so this may be members-only)`
-      : `${url} answered ${status}, not 200`;
+    const note = !soft
+      ? `${url} answered ${status}, not 200`
+      : refused
+        ? `${url} answered ${status}: the site refused an automated check, so it was not checked`
+        : `${url} answered ${status} (GitHub answers 404 for private pages, so this may be members-only)`;
     console.log(`::${soft ? "warning" : "error"} file=${file},line=${line}::${file}:${line}: ${note}`);
   }
   if (soft) warnings++;
