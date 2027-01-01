@@ -1,0 +1,6 @@
+name: Markdown only
+description: The body has only markdown.
+body:
+  - type: markdown
+    attributes:
+      value: Nothing to fill in.

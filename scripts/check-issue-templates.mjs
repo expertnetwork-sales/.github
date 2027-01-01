@@ -8,10 +8,13 @@
 //     with a label. Subfolders are skipped (GitHub ignores them).
 //   - *.md templates: front matter parses and has name, about and an org issue type.
 //   - config.yml: blank_issues_enabled is a boolean; each contact link has name, url (https) and about.
+//   - dropdown options shaped "YYYY Qn" (such as the Initiative form's Target quarter) are not before the current
+//     quarter in UTC, so a hand-kept quarter list fails CI as soon as a quarter ends (CI also runs monthly).
 //
 // Usage: node scripts/check-issue-templates.mjs [directory]
 // The org's issue types come from ISSUE_TYPES (comma separated) or the default list below, which mirrors
 // `gh api orgs/expertnetwork-sales/issue-types`.
+// TODAY (YYYY-MM-DD, UTC) overrides the current date for the quarter rule, for testing.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -24,6 +27,14 @@ const ISSUE_TYPES = (process.env.ISSUE_TYPES ?? DEFAULT_ISSUE_TYPES.join(","))
   .filter(Boolean);
 
 const FIELD_TYPES = new Set(["markdown", "textarea", "input", "dropdown", "checkboxes", "upload"]);
+
+const today = process.env.TODAY ? new Date(`${process.env.TODAY}T00:00:00Z`) : new Date();
+if (Number.isNaN(today.getTime())) {
+  console.error(`TODAY "${process.env.TODAY}" is not a YYYY-MM-DD date`);
+  process.exit(2);
+}
+const CURRENT_QUARTER = { year: today.getUTCFullYear(), q: Math.floor(today.getUTCMonth() / 3) + 1 };
+const QUARTER_OPTION = /^(\d{4}) Q([1-4])$/;
 
 const dir = process.argv[2] ?? join(process.cwd(), ".github", "ISSUE_TEMPLATE");
 const errors = [];
@@ -98,6 +109,7 @@ function checkForm(file, data) {
         fail(file, `${name} needs a non-empty attributes.options list`);
       } else if (item.type === "dropdown") {
         checkDropdownOptions(name, attrs);
+        checkQuarters(attrs.options, name);
       } else {
         checkCheckboxOptions(name, attrs.options);
       }
@@ -123,6 +135,18 @@ function checkForm(file, data) {
           file,
           `${name} default ${JSON.stringify(d)} must be the index of an option (0 to ${attrs.options.length - 1})`,
         );
+      }
+    }
+  }
+
+  function checkQuarters(options, where) {
+    const { year, q } = CURRENT_QUARTER;
+    for (const option of options) {
+      const m = typeof option === "string" ? option.trim().match(QUARTER_OPTION) : null;
+      if (!m) continue;
+      const [y, n] = [Number(m[1]), Number(m[2])];
+      if (y < year || (y === year && n < q)) {
+        fail(file, `${where} option "${option}" is a past quarter (the current quarter is ${year} Q${q}); remove it`);
       }
     }
   }

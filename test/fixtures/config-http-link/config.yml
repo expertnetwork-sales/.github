@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Website
+    url: http://example.com
+    about: Plain http.

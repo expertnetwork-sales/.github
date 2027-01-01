@@ -1,0 +1,6 @@
+name: No description
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
