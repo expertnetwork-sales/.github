@@ -21,8 +21,8 @@ body:
     id: metrics
     attributes:
       label: Success metrics
-      value: |
-        - 
+      description: How will we know this Initiative succeeded? List at least one measurable metric.
+      placeholder: "- Weekly active accounts grow from 120 to 200"
     validations:
       required: true
   - type: dropdown
