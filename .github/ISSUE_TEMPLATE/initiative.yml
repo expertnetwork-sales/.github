@@ -30,7 +30,6 @@ body:
     attributes:
       label: Target quarter
       options:
-        - 2026 Q4
         - 2027 Q1
         - 2027 Q2
         - 2027 Q3
