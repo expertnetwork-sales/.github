@@ -9,13 +9,13 @@
 //
 // Usage: node scripts/check-issue-templates.mjs [directory]
 // The org's issue types come from ISSUE_TYPES (comma separated) or the default list below, which mirrors
-// `gh api orgs/expertnetwork-sales/issue-types`.
+// `gh api orgs/expertnetwork-sales/issue-types` (scripts/issue-types.mjs; checked weekly by check-issue-types.mjs).
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseDocument } from "yaml";
+import { DEFAULT_ISSUE_TYPES } from "./issue-types.mjs";
 
-const DEFAULT_ISSUE_TYPES = ["Task", "Bug", "Feature", "Initiative", "Epic"];
 const ISSUE_TYPES = (process.env.ISSUE_TYPES ?? DEFAULT_ISSUE_TYPES.join(","))
   .split(",")
   .map((t) => t.trim())

@@ -4,7 +4,9 @@
   "description": "Checks for the organization's default community health files.",
   "type": "module",
   "scripts": {
-    "check": "node scripts/check-issue-templates.mjs"
+    "check": "node scripts/check-issue-templates.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:issue-types": "node scripts/check-issue-types.mjs"
   },
   "dependencies": {
     "yaml": "^2.6.1"
