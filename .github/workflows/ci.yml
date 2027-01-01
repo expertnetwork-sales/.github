@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: node scripts/check-issue-templates.mjs
+      - name: Unit tests for the check (each rule has a broken fixture)
+        run: npm test
 
   commit-messages:
     name: Commit messages (no AI credit)
