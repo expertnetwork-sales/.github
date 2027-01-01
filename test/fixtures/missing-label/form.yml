@@ -1,0 +1,7 @@
+name: Missing label
+description: A field has no label.
+body:
+  - type: input
+    id: summary
+    attributes:
+      placeholder: Type here

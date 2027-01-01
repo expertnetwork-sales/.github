@@ -6,7 +6,8 @@
   "scripts": {
     "check": "node scripts/check-issue-templates.mjs",
     "check:links": "node scripts/check-links.mjs",
-    "check:issue-types": "node scripts/check-issue-types.mjs"
+    "check:issue-types": "node scripts/check-issue-types.mjs",
+    "test": "node --test test/"
   },
   "dependencies": {
     "yaml": "^2.6.1"

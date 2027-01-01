@@ -1,0 +1,7 @@
+name: Bad id
+description: A field id has a space and a dot.
+body:
+  - type: input
+    id: "my field.1"
+    attributes:
+      label: Summary

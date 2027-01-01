@@ -3,15 +3,20 @@
 //
 // GitHub silently drops a broken form from the "New issue" chooser, so this check makes the breakage loud:
 //   - *.yml / *.yaml forms (except config.yml): parse; name, description and body present; every body item has a
-//     known type; every non-markdown item has an id and a label; ids are unique; `type:` is an org issue type.
+//     known type; every non-markdown item has an id and a label; ids are unique; `type:` is an org issue type;
+//     dropdown options are unique text values and `default` is an option's index; checkbox options are mappings
+//     with a label. Subfolders are skipped (GitHub ignores them).
 //   - *.md templates: front matter parses and has name, about and an org issue type.
 //   - config.yml: blank_issues_enabled is a boolean; each contact link has name, url (https) and about.
+//   - dropdown options shaped "YYYY Qn" (such as the Initiative form's Target quarter) are not before the current
+//     quarter in UTC, so a hand-kept quarter list fails CI as soon as a quarter ends (CI also runs monthly).
 //
 // Usage: node scripts/check-issue-templates.mjs [directory]
 // The org's issue types come from ISSUE_TYPES (comma separated) or the default list below, which mirrors
 // `gh api orgs/expertnetwork-sales/issue-types` (scripts/issue-types.mjs; checked weekly by check-issue-types.mjs).
+// TODAY (YYYY-MM-DD, UTC) overrides the current date for the quarter rule, for testing.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parseDocument } from "yaml";
 import { DEFAULT_ISSUE_TYPES } from "./issue-types.mjs";
@@ -22,6 +27,14 @@ const ISSUE_TYPES = (process.env.ISSUE_TYPES ?? DEFAULT_ISSUE_TYPES.join(","))
   .filter(Boolean);
 
 const FIELD_TYPES = new Set(["markdown", "textarea", "input", "dropdown", "checkboxes", "upload"]);
+
+const today = process.env.TODAY ? new Date(`${process.env.TODAY}T00:00:00Z`) : new Date();
+if (Number.isNaN(today.getTime())) {
+  console.error(`TODAY "${process.env.TODAY}" is not a YYYY-MM-DD date`);
+  process.exit(2);
+}
+const CURRENT_QUARTER = { year: today.getUTCFullYear(), q: Math.floor(today.getUTCMonth() / 3) + 1 };
+const QUARTER_OPTION = /^(\d{4}) Q([1-4])$/;
 
 const dir = process.argv[2] ?? join(process.cwd(), ".github", "ISSUE_TEMPLATE");
 const errors = [];
@@ -91,12 +104,65 @@ function checkForm(file, data) {
     checkId(item.id, where);
     if (!isNonEmptyString(attrs.label)) fail(file, `${where} (${item.id ?? item.type}) needs attributes.label`);
     if (item.type === "dropdown" || item.type === "checkboxes") {
+      const name = `${where} (${item.id ?? item.type})`;
       if (!Array.isArray(attrs.options) || attrs.options.length === 0) {
-        fail(file, `${where} (${item.id ?? item.type}) needs a non-empty attributes.options list`);
+        fail(file, `${name} needs a non-empty attributes.options list`);
+      } else if (item.type === "dropdown") {
+        checkDropdownOptions(name, attrs);
+        checkQuarters(attrs.options, name);
+      } else {
+        checkCheckboxOptions(name, attrs.options);
       }
     }
   });
   if (fields === 0) fail(file, `"body" must contain at least one field that is not markdown`);
+
+  function checkDropdownOptions(name, attrs) {
+    const seen = new Map();
+    attrs.options.forEach((option, j) => {
+      if (!(isNonEmptyString(option) || typeof option === "number" || typeof option === "boolean")) {
+        fail(file, `${name} options[${j}] must be a non-empty text value, not ${JSON.stringify(option)}`);
+        return;
+      }
+      const key = String(option).trim();
+      if (seen.has(key)) fail(file, `${name} options[${j}] "${key}" duplicates options[${seen.get(key)}]`);
+      else seen.set(key, j);
+    });
+    if (attrs.default !== undefined) {
+      const d = attrs.default;
+      if (!Number.isInteger(d) || d < 0 || d >= attrs.options.length) {
+        fail(
+          file,
+          `${name} default ${JSON.stringify(d)} must be the index of an option (0 to ${attrs.options.length - 1})`,
+        );
+      }
+    }
+  }
+
+  function checkQuarters(options, where) {
+    const { year, q } = CURRENT_QUARTER;
+    for (const option of options) {
+      const m = typeof option === "string" ? option.trim().match(QUARTER_OPTION) : null;
+      if (!m) continue;
+      const [y, n] = [Number(m[1]), Number(m[2])];
+      if (y < year || (y === year && n < q)) {
+        fail(file, `${where} option "${option}" is a past quarter (the current quarter is ${year} Q${q}); remove it`);
+      }
+    }
+  }
+
+  function checkCheckboxOptions(name, options) {
+    options.forEach((option, j) => {
+      if (option === null || typeof option !== "object" || Array.isArray(option)) {
+        fail(file, `${name} options[${j}] must be a mapping with a "label", not ${JSON.stringify(option)}`);
+        return;
+      }
+      if (!isNonEmptyString(option.label)) fail(file, `${name} options[${j}] needs a "label"`);
+      if (option.required !== undefined && typeof option.required !== "boolean") {
+        fail(file, `${name} options[${j}] required must be true or false, not ${JSON.stringify(option.required)}`);
+      }
+    });
+  }
 
   function checkId(id, where) {
     if (!isNonEmptyString(id)) {
@@ -173,6 +239,7 @@ try {
 let checked = 0;
 for (const name of entries) {
   const file = join(dir, name);
+  if (statSync(file).isDirectory()) continue; // GitHub only reads files at the top of ISSUE_TEMPLATE
   const text = readFileSync(file, "utf8");
   if (/^config\.ya?ml$/.test(name)) {
     const data = parseYaml(file, text);

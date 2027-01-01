@@ -1,0 +1,22 @@
+name: Valid form
+description: A form every rule accepts.
+type: Task
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for filing.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [One, Two]
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: I searched first
